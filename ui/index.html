@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Document Review Automation</title>
+  <link rel="stylesheet" href="/ui/styles.css" />
+</head>
+<body>
+  <header class="top-bar">
+    <div class="container top-bar-inner">
+      <div>
+        <h1>Document Review Automation</h1>
+        <p class="subtitle">Extraction, Comparison Review &amp; Confidence-Gated LLM Summaries</p>
+      </div>
+      <div class="lookup-bar">
+        <select id="document-select" aria-label="Select document">
+          <option value="">Select a document...</option>
+        </select>
+        <input id="document-id-input" type="text" placeholder="Document ID (e.g. doc-001)" />
+        <button id="load-btn" class="btn btn-primary" type="button">Load</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="alert-banner" class="alert hidden" role="alert"></div>
+
+    <section class="card upload-card">
+      <h2>Generate Document Summary</h2>
+      <form id="summary-form" class="upload-form">
+        <div class="form-field">
+          <label for="upload-doc-id">Document ID</label>
+          <input id="upload-doc-id" name="document_id" type="text" placeholder="doc-001" required />
+        </div>
+        <div class="form-field">
+          <label for="upload-doc-type">Document Type</label>
+          <select id="upload-doc-type" name="document_type">
+            <option value="loan_modification">Loan Modification</option>
+            <option value="mi_certificate">MI Certificate</option>
+            <option value="copy_of_note">Copy of Note</option>
+            <option value="assumption_agreement">Assumption Agreement</option>
+            <option value="usps_document">USPS Document</option>
+            <option value="loan_history">Loan History</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="upload-file">Document File (optional if ID already exists)</label>
+          <input id="upload-file" name="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.tiff" />
+        </div>
+        <div class="form-actions">
+          <button id="generate-btn" class="btn btn-primary" type="submit">Run Extraction &amp; Summarize</button>
+        </div>
+      </form>
+    </section>
+
+    <div id="empty-state" class="empty-state">
+      Load an existing document by ID or upload a document above to view extracted fields, comparison results, and the LLM summary.
+    </div>
+
+    <div id="document-view" class="hidden">
+      <section class="card doc-header-card">
+        <div class="doc-meta-row">
+          <div>
+            <h2 id="doc-title">Document</h2>
+            <p id="doc-meta" class="muted"></p>
+          </div>
+          <div id="doc-badges" class="badge-group"></div>
+        </div>
+      </section>
+
+      <section class="card" id="summary-section">
+        <div class="section-header">
+          <h2>LLM Summary &amp; Key Findings</h2>
+          <div id="summary-badges" class="badge-group"></div>
+        </div>
+        <div id="summary-empty" class="muted">No summary generated yet for this document.</div>
+        <div id="summary-content" class="hidden">
+          <p id="summary-text" class="summary-text"></p>
+          <p id="summary-meta" class="muted small"></p>
+
+          <div id="approval-panel" class="approval-panel hidden">
+            <div class="approval-notice">
+              <strong>Human Approval Required:</strong> Confidence is below the 95% auto-approval threshold. Review the summary before approving it as final output.
+            </div>
+            <div class="approval-controls">
+              <input id="reviewer-name" type="text" placeholder="Reviewer name (e.g. analyst-1)" />
+              <input id="rejection-reason" type="text" placeholder="Rejection reason (optional)" />
+              <button id="approve-btn" class="btn btn-success" type="button">Approve Summary</button>
+              <button id="reject-btn" class="btn btn-danger" type="button">Reject Summary</button>
+            </div>
+          </div>
+
+          <h3>Key Findings</h3>
+          <ul id="key-findings-list" class="findings-list"></ul>
+        </div>
+      </section>
+
+      <div class="two-col">
+        <section class="card">
+          <div class="section-header">
+            <h2>Extracted Fields</h2>
+            <span id="extraction-status-badge"></span>
+          </div>
+          <div id="extraction-empty" class="muted">No extraction data available.</div>
+          <div id="extraction-table-wrap" class="table-wrap hidden">
+            <table>
+              <thead>
+                <tr>
+                  <th>Field</th>
+                  <th>Value</th>
+                  <th>Confidence</th>
+                  <th>Page</th>
+                </tr>
+              </thead>
+              <tbody id="extraction-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-header">
+            <h2>Comparison &amp; Review Results</h2>
+            <div id="review-badges" class="badge-group"></div>
+          </div>
+          <div id="review-empty" class="muted">No review comparison results recorded for this document.</div>
+          <div id="review-content" class="hidden">
+            <p id="review-meta" class="muted small"></p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Field</th>
+                    <th>Document</th>
+                    <th>Loan Record</th>
+                    <th>Match</th>
+                    <th>Similarity</th>
+                  </tr>
+                </thead>
+                <tbody id="comparison-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="/ui/app.js"></script>
+</body>
+</html>

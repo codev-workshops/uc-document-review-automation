@@ -8,6 +8,7 @@ from typing import Optional
 from uuid import uuid4
 
 from src.models.review_result import AuditEntry, ReviewDecision, ReviewResult
+from src.models.summary import DocumentSummary
 
 logger = logging.getLogger(__name__)
 
@@ -81,6 +82,68 @@ class AuditAgent:
             metadata={
                 "mismatch_count": str(result.mismatch_count),
                 "escalation_reason": result.escalation_reason or "",
+            },
+        )
+        self._persist(entry)
+        return entry
+
+    def log_summary_generation(
+        self,
+        summary: DocumentSummary,
+        review_id: str = "",
+    ) -> AuditEntry:
+        """Log an LLM document summary generation event."""
+        entry = AuditEntry(
+            audit_id=f"aud-{uuid4().hex[:8]}",
+            review_id=review_id,
+            action="summary_generation",
+            timestamp=datetime.utcnow(),
+            agent_name="SummaryAgent",
+            input_summary=f"document_id={summary.document_id}, model={summary.model}",
+            output_summary=(
+                f"summary_id={summary.summary_id}, "
+                f"status={summary.status.value}, "
+                f"confidence={summary.confidence:.4f}, "
+                f"findings={len(summary.key_findings)}"
+            ),
+            confidence=summary.confidence,
+            metadata={
+                "summary_id": summary.summary_id,
+                "document_id": summary.document_id,
+                "status": summary.status.value,
+                "model": summary.model,
+            },
+        )
+        self._persist(entry)
+        return entry
+
+    def log_summary_approval(
+        self,
+        summary: DocumentSummary,
+        review_id: str = "",
+    ) -> AuditEntry:
+        """Log a human approval or rejection decision for a document summary."""
+        entry = AuditEntry(
+            audit_id=f"aud-{uuid4().hex[:8]}",
+            review_id=review_id,
+            action="summary_approval",
+            timestamp=datetime.utcnow(),
+            agent_name="SummaryApproval",
+            input_summary=(
+                f"summary_id={summary.summary_id}, "
+                f"document_id={summary.document_id}"
+            ),
+            output_summary=(
+                f"status={summary.status.value}, "
+                f"approved_by={summary.approved_by or ''}"
+            ),
+            confidence=summary.confidence,
+            metadata={
+                "summary_id": summary.summary_id,
+                "document_id": summary.document_id,
+                "status": summary.status.value,
+                "approved_by": summary.approved_by or "",
+                "rejection_reason": summary.rejection_reason or "",
             },
         )
         self._persist(entry)
