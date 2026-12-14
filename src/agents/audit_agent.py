@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Optional
 from uuid import uuid4
 
+from src.models.analysis import DocumentAnalysis
 from src.models.review_result import AuditEntry, ReviewDecision, ReviewResult
 
 logger = logging.getLogger(__name__)
@@ -81,6 +82,39 @@ class AuditAgent:
             metadata={
                 "mismatch_count": str(result.mismatch_count),
                 "escalation_reason": result.escalation_reason or "",
+            },
+        )
+        self._persist(entry)
+        return entry
+
+    def log_analysis(
+        self,
+        analysis: DocumentAnalysis,
+        review_id: str = "",
+    ) -> AuditEntry:
+        """Log an LLM document analysis event."""
+        entry = AuditEntry(
+            audit_id=f"aud-{uuid4().hex[:8]}",
+            review_id=review_id,
+            action="document_analysis",
+            timestamp=datetime.utcnow(),
+            agent_name="DocumentAnalysisAgent",
+            input_summary=(
+                f"document_id={analysis.document_id}, "
+                f"model={analysis.model}, "
+                f"stub_mode={analysis.stub_mode}"
+            ),
+            output_summary=(
+                f"findings={len(analysis.key_findings)}, "
+                f"critical={len(analysis.critical_findings)}, "
+                f"confidence={analysis.confidence:.4f}"
+            ),
+            confidence=analysis.confidence,
+            metadata={
+                "model": analysis.model,
+                "stub_mode": str(analysis.stub_mode).lower(),
+                "finding_count": str(len(analysis.key_findings)),
+                "critical_count": str(len(analysis.critical_findings)),
             },
         )
         self._persist(entry)

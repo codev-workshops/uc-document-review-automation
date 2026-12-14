@@ -30,6 +30,7 @@ Internal users manually review and compare multiple customer-uploaded documents 
 | **Comparison Agent** | Validates extracted data against loan correction records |
 | **Decision Agent** | Determines auto-approval eligibility or routes exceptions for manual review |
 | **Audit Agent** | Logs all AI decisions and comparisons for compliance and traceability |
+| **Document Analysis Agent** | Optional LLM service producing structured summaries, severity-ranked findings, risk areas, and action items (see [`docs/llm_analysis.md`](docs/llm_analysis.md)) |
 
 ## Project Structure
 
@@ -99,6 +100,14 @@ Set the following environment variables (see `.env.example`):
 | `STORAGE_BACKEND` | Document storage backend (local, s3, azure) |
 | `CONFIDENCE_THRESHOLD` | Minimum confidence for auto-approval (default: 0.95) |
 | `AUDIT_LOG_PATH` | Path for audit log output |
+| `OPENAI_API_KEY` | API key for the optional LLM analysis service (not required in stub mode) |
+| `OPENAI_BASE_URL` | OpenAI-compatible API base URL (default: `https://api.openai.com/v1`) |
+| `OPENAI_MODEL` | Model name for LLM document analysis (default: `gpt-4o-mini`) |
+| `LLM_STUB_MODE` | Set to `true` for deterministic offline stub responses |
+
+## LLM Document Analysis
+
+An optional, self-contained LLM analysis service (`src/agents/analysis_agent.py` + `src/llm/client.py`) complements the deterministic review pipeline with structured summaries, severity-classified findings, risk areas, and action items conforming to `data/schemas/analysis_schema.json`. See [docs/llm_analysis.md](docs/llm_analysis.md) for architecture, retry policy, stub mode, and JSON contract details.
 
 ## Business Outcomes
 
