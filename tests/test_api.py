@@ -283,3 +283,7 @@ class TestDocumentSummaryAPI:
         resp = client.get("/")
         assert resp.status_code == 200
         assert "Document Review Automation" in resp.text
+
+        ui_resp = client.get("/ui/")
+        assert ui_resp.status_code == 200
+        assert "Document Review Automation" in ui_resp.text

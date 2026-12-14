@@ -412,7 +412,9 @@ def create_app(
         return _serialize_summary(updated) or {}
 
     if UI_DIR.exists():
-        application.mount("/ui", StaticFiles(directory=str(UI_DIR)), name="ui")
+        application.mount(
+            "/ui", StaticFiles(directory=str(UI_DIR), html=True), name="ui"
+        )
 
         @application.get("/", include_in_schema=False)
         def serve_index() -> FileResponse:
